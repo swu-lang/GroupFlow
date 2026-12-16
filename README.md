@@ -23,22 +23,12 @@ GroupFlow uses project-based sign-in rather than requiring a separate platform-w
 - **Activity history:** Review project changes, including task updates, blockers, membership changes, decisions, and resources.
 - **Project access and navigation:** Share Project copies a project link, and Recent Projects provides shortcuts to projects opened in the current browser. Start Over deletes a project after confirmation.
 
-## Lightweight Access and Privacy
-
-GroupFlow is designed to keep participation simple while supporting basic privacy and access controls:
-
-- Members set passwords when activating their personal invitations. Passwords are stored as salted hashes, and the server enforces editing permissions.
-- Viewing as provides read-only access to other members' perspectives.
-- Sessions expire after 30 minutes of inactivity, and Sign out ends the current session.
-- Clear History removes the Recent Projects list from the current browser, which is useful on shared computers. It does not delete projects or their data.
-- A shared project link provides a way to open the project; it does not activate a member account or grant editing rights.
-
 ## Technology Stack
 
 - **Frontend:** HTML, CSS, and JavaScript (no frontend build step)
 - **Backend:** Python 3.12, FastAPI, SQLAlchemy, and Alembic
 - **Database:** PostgreSQL 16
-- **Development environment:** Docker Desktop and Docker Compose v2
+- **Development environment:** Docker Desktop 4.26.1 and Docker Compose v2.23.3 (tested on macOS, Apple Silicon)
 
 ## Getting Started
 
@@ -71,60 +61,65 @@ To rebuild after making code changes:
 docker compose up --build -d --wait
 ```
 
-## Basic Usage
+## Screenshots and Demo Video
 
-1. On the Welcome page, select **Create New Project**. Enter the project name, deadline, creator name, and password. Additional members and optional demo data can be added during setup.
-2. In **Project Settings**, add members and assign tasks without requiring them to register. Use **Copy Invite Link** when a member wants to activate their account.
-3. Use **Home** and **Task Board** to assign tasks, monitor progress, and manage blockers. Deleted tasks can be recovered from **Deleted Tasks**.
-4. Use **Decisions** to record agreements and related files or links. Add shared resources under **Where Things Live**, and review changes in **Activity History**.
-5. Use **Viewing as** to inspect another member's perspective in read-only mode.
-6. Use **Share Project** to copy the project link. **Recent Projects** lists projects visited in the current browser, and **Clear History** removes that local list.
-7. **Back to Projects** returns to Welcome without deleting data. **Start Over** permanently deletes the current project after confirmation.
+**Recorded demo:** https://drive.google.com/file/d/1zLxk6Qgzn6UEY73QWxBR7Sq21OPBswGN/view?usp=sharing
 
-**Note:** Save the project link to make it easy to return from another browser or device. GroupFlow uses project-based accounts rather than a central account directory.
+### Home
 
-## Data Storage and Sessions
+![GroupFlow Home dashboard](screenshots/home.png)
 
-Project data is stored in PostgreSQL. Decision attachments are stored in a persistent Docker volume; the database stores their metadata. The volumes are `postgres_data` and `uploads_data`. Do not commit local uploads or database files.
+### Team Members and Project Settings
 
-Sessions expire after 30 minutes of inactivity and have a maximum lifetime of seven days. Tabs in the same browser share the session for a given project. For simultaneous testing with different members, use separate browser profiles.
+![GroupFlow team members in Project Settings](screenshots/team-members.png)
 
-Member passwords use salted scrypt hashes. Session cookies are HttpOnly and SameSite, with Secure enabled over HTTPS. Invitation links are specific to individual members and are used for account activation.
+### Task Board
 
-## Project Structure
+![GroupFlow Task Board](screenshots/task-board.png)
 
-```text
-frontend/
-  index.html              Page structure
-  css/style.css           Styles
-  js/api.js               API requests and response adapters
-  js/app.js               Page logic and interactions
-backend/
-  app/                    FastAPI routes, models, and business logic
-  alembic/                Database migrations
-  alembic.ini             Alembic configuration
-  requirements.txt        Python dependencies
-compose.yaml              Application and database services
-Dockerfile                Application image
-.env.example              Example environment configuration
-README.md                 Setup and usage instructions
-original-prototype/       The original HTML prototype from Phase 3
-```
+### Blocker Tracking
 
-## Database Notes
+![Task with multiple blocker dependencies](screenshots/blocker-tracking.png)
 
-Migrations are applied automatically at startup. To check whether the database schema matches the application models:
+### Decisions
 
-```sh
-docker compose exec app alembic check
-```
+![GroupFlow Decisions page](screenshots/decisions.png)
 
-For older local projects whose members are still Pending, an invitation link can be generated with:
+## Demo Task and Expected Result
 
-```sh
-docker compose exec app python -m app.member_invite MEMBER_ID
-```
+**Scenario:** A four-member student team coordinates an HCI course project.
 
-This utility is for Pending members only; it does not reset passwords for active members. Keep generated invitation links private.
+1. Select **Create New Project**, enter a project name, deadline, creator name, and password, then create the project.
+2. In **Project Settings** (gear icon), add Sam, Emma, and Alex. New members can remain **Pending** while tasks are assigned.
+3. Open **Task Board** and use **Add a task** to assign Project Proposal to Alice, Frontend Development to Sam, UI Design to Emma, and Backend Development to Alex.
+4. Use **Start** and **Mark done** to update task status. Mark Frontend Development **Blocked**, add separate dependencies on Emma and Alex, and resolve the dependencies individually.
+5. On **Home**, check progress and attention items; use **Where things live** for a shared link and **Decisions** to save a team decision. Expand **Activity History** to view changes.
+6. Try adding a task without an owner to see the validation message. Delete an example task, open **Deleted Tasks**, and select **Restore**. Select a teammate under **Viewing as** to see the read-only workspace.
+7. Select **Back to Projects** to find the project in **Recent Projects**.
 
-To run without Docker, install `backend/requirements.txt` in a Python 3.12 virtual environment and configure a PostgreSQL database in `.env`. From `backend/`, run `alembic upgrade head`, followed by `uvicorn app.main:app --reload --host 127.0.0.1 --port 8000`.
+**Expected result:** The project, member assignments, task status changes, blockers, and decision are saved and reflected in the interface. Required-field validation prevents saving a task without an owner, deleted tasks can be restored, and Viewing as does not permit editing another member's workspace.
+
+## Known Problems
+
+- No known blocking issues in the demonstrated workflow.
+- Automatic email or push notifications are not implemented; project invitations are shared via copied links.
+- **Recent Projects** is stored in the current browser. A project link is needed to return from a different browser or device.
+
+## Evaluation Materials
+
+The [evaluation report](evaluation/GroupFlow_Evaluation_Materials.pdf) contains the usability-testing tasks, research question, methods, observations, results, and heuristic evaluation findings.
+
+**Usability testing:** Three graduate students from outside our team completed three tasks using the interactive prototype:
+
+1. Identify which teammate is waiting on a specified member and what they need.
+2. Create and assign presentation slides to a teammate.
+3. Report a blocker and identify the teammate and information needed.
+
+Participants completed the tasks in a moderated think-aloud session. The evaluation included task-completion observations, errors, Single Ease Question (SEQ) ratings, and System Usability Scale (SUS) responses. The independent completion rates were **33%, 100%, and 67%**, respectively; average SEQ scores were **5.0, 5.7, and 6.0** out of 7, and the average SUS score was **61.7/100**.
+
+**Findings:** Task assignment was straightforward, but participants had more difficulty discovering the member-view selector and distinguishing task ownership from blocker dependencies. In response, we made the member selector more visible, clarified blocker form labels, and improved access to task creation. The report also documents our heuristic evaluation against Nielsen's heuristics and the resulting interface changes.
+
+## Credits
+
+- **AI tools:** Claude assisted with heuristic evaluation, prototype design and part of code development. AI-assisted outputs were reviewed by the team.
+- **Dependencies:** Python dependencies are listed in [`backend/requirements.txt`](backend/requirements.txt). The application uses FastAPI, SQLAlchemy, Alembic, and PostgreSQL.
