@@ -99,6 +99,14 @@ docker compose up --build -d --wait
 
 **Expected result:** The project, member assignments, task status changes, blockers, and decision are saved and reflected in the interface. Required-field validation prevents saving a task without an owner, deleted tasks can be restored, and Viewing as does not permit editing another member's workspace.
 
+## Reproducibility Test
+
+- **Tester:** Jikuan Wang (classmate from another team)
+- **Test date:** 2026-12-18
+- **Test procedure:** The tester followed the README setup and run instructions on a different computer and reproduced the workflow shown in the demo video.
+- **Result:** The tester successfully ran GroupFlow and completed all demonstrated operations, achieving the expected result.
+- **Problems found and fixes:** No issues were reported during the test, so no fixes were required.
+
 ## Known Problems
 
 - No known blocking issues in the demonstrated workflow.
